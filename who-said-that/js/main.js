@@ -5,7 +5,7 @@ import { normalizeCode } from './net.js';
 import { load, save } from './storage.js';
 import { sounds, unlock } from './sounds.js';
 import { VERSION } from './version.js';
-import { latestVersion, updateNow } from './update.js';
+import { setupUpdates } from '../../shared/update.js';
 
 const $ = (id) => document.getElementById(id);
 const COLORS = ['#e4572e', '#2a7de1', '#1f9d63', '#9b4dca', '#c77700', '#d6336c'];
@@ -17,6 +17,13 @@ const TITLE_INFO = {
 
 let view = null;
 let busy = false;
+
+const checkVersion = setupUpdates({
+  version: VERSION,
+  versionUrl: new URL('./version.js', import.meta.url),
+  text: $('version'),
+  button: $('update'),
+});
 
 // ---------- Helpers ----------
 function el(tag, className = '', text = '') {
@@ -65,22 +72,6 @@ function showHome(message = '') {
   show('home');
   checkVersion();
 }
-
-async function checkVersion() {
-  $('version').textContent = `Version ${VERSION}`;
-  const latest = await latestVersion();
-  if (!latest) return;
-  const old = latest !== VERSION;
-  $('version').textContent = `Version ${VERSION}${old ? '' : ' (latest)'}`;
-  $('update').hidden = !old;
-  $('update').textContent = `Update to version ${latest}`;
-}
-
-$('update').onclick = () => {
-  $('update').disabled = true;
-  $('update').textContent = 'Updating…';
-  updateNow();
-};
 
 async function connect(action) {
   if (busy) return;
