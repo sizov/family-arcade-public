@@ -1,0 +1,115 @@
+:root {
+  --bg: #ffd95a;
+  --ink: #2b2140;
+  --soft: #5d5170;
+  --paper: #fffdf6;
+  --accent: #5b34c4;
+  --shadow: 0 3px 0 rgb(43 33 64 / 18%);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.4 ui-rounded, "SF Pro Rounded", "Nunito", "Roboto", system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+.screen {
+  min-height: 100dvh;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.screen > div:not([hidden]), form { display: flex; flex-direction: column; gap: 14px; }
+h1, h2, p, ul, ol, blockquote { margin: 0; }
+h1 { font-size: 2.1rem; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: 1.25rem; line-height: 1.25; }
+.lead, .or { color: var(--soft); }
+.or { text-align: center; }
+.message { color: #a31515; font-weight: 700; }
+.message:empty, .lead:empty { display: none; }
+.code { font-size: 4rem; letter-spacing: .12em; }
+
+input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.field { font-weight: 700; display: grid; gap: 6px; }
+#code { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
+::placeholder { color: #7d738c; font-weight: 400; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn, .choice, .candidate {
+  min-height: 56px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.btn:active, .choice:active, .candidate:active { transform: translateY(2px); box-shadow: none; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.small { min-height: 44px; align-self: flex-start; }
+.btn:disabled { opacity: .6; box-shadow: none; cursor: default; }
+.link { margin-top: auto; align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--soft); text-decoration: underline; }
+.choices { display: flex; gap: 10px; }
+.choice { flex: 1; }
+[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+.people { list-style: none; padding: 0; display: grid; gap: 8px; }
+.people li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgb(255 253 246 / 65%); }
+.grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ok { color: #12703f; }
+.place { width: 1.2em; font-weight: 700; }
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Slips of paper, like the ones you'd pull out of a hat */
+.slip {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+#questions { display: grid; gap: 14px; }
+.slip.big { padding: 26px 22px 30px; transform: rotate(-1.2deg); }
+#card-question { color: var(--soft); font-weight: 400; }
+#card-text { font-size: 1.8rem; line-height: 1.2; overflow-wrap: anywhere; }
+.deal { animation: deal .35s ease-out; }
+@keyframes deal { from { transform: translateY(-40px) rotate(5deg); opacity: 0; } }
+
+#candidates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.candidate { display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-align: left; min-width: 0; }
+.candidate span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+.title-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); }
+.title-card .icon { font-size: 2.2rem; }
+.title-card .who { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+.title-card small { color: var(--soft); }
+
+#notice { position: fixed; inset: 0 0 auto; z-index: 1; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: var(--ink); color: #fff; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .deal { animation: none; } }

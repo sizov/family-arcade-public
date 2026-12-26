@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffd95a">
+  <title>Who Said That?</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤔</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- MQTT client: relays the game's messages between devices -->
+  <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js" defer crossorigin="anonymous"
+    integrity="sha384-fPaUMi3iVOFDLUr6NLsuH7txZoGCxmmPYGMA00IgHv50R98C91hlsgiFF7MR08iR"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="notice" role="status" hidden></div>
+
+  <main id="home" class="screen">
+    <h1>Who Said That?</h1>
+    <p class="lead">Answer in secret, then guess who wrote what.</p>
+    <p id="home-message" class="message" role="status"></p>
+    <button id="resume" class="btn" hidden></button>
+    <label class="field">Your nickname
+      <input id="name" autocomplete="off" placeholder="Not your real name">
+    </label>
+    <form id="join-form">
+      <label class="field">Game code
+        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      </label>
+      <button class="btn primary">Join game</button>
+    </form>
+    <p class="or">or</p>
+    <button id="create" class="btn">Create a new game</button>
+  </main>
+
+  <main id="lobby" class="screen" hidden>
+    <p class="lead">Game code</p>
+    <h1 id="lobby-code" class="code"></h1>
+    <button id="share" class="btn small">Share link</button>
+    <h2 id="lobby-count"></h2>
+    <ul id="lobby-players" class="people"></ul>
+    <div id="lobby-host">
+      <p class="lead" id="num-label">Questions each</p>
+      <div id="num-questions" class="choices" role="group" aria-labelledby="num-label"></div>
+      <button id="start" class="btn primary"></button>
+    </div>
+    <p id="lobby-wait" class="lead"></p>
+    <button class="link" data-leave>Leave</button>
+  </main>
+
+  <main id="answer" class="screen" hidden>
+    <h1 id="answer-title"></h1>
+    <p id="answer-progress" class="lead"></p>
+    <form id="answer-form">
+      <div id="questions"></div>
+      <p id="answer-message" class="message" role="status"></p>
+      <button id="submit" class="btn primary"></button>
+    </form>
+    <div id="answer-done" hidden>
+      <p id="answer-waiting" class="lead"></p>
+      <button id="answer-skip" class="btn small">Don't wait</button>
+    </div>
+    <button class="link" data-leave>Leave</button>
+  </main>
+
+  <main id="card" class="screen" hidden>
+    <p id="card-count" class="lead"></p>
+    <section id="slip" class="slip big">
+      <p id="card-question"></p>
+      <blockquote id="card-text"></blockquote>
+    </section>
+    <div id="guess-part">
+      <h2 id="guess-title"></h2>
+      <div id="candidates"></div>
+      <p id="guess-waiting" class="lead" role="status"></p>
+      <button id="guess-skip" class="btn small">Don't wait</button>
+    </div>
+    <div id="reveal-part" hidden>
+      <h1 id="reveal-author" role="status"></h1>
+      <ul id="reveal-guesses" class="people"></ul>
+      <button id="next" class="btn primary"></button>
+      <p id="reveal-wait" class="lead">The host moves on to the next one.</p>
+    </div>
+    <button class="link" data-leave>Leave</button>
+  </main>
+
+  <main id="results" class="screen" hidden>
+    <h1>How well do we know each other?</h1>
+    <div id="titles"></div>
+    <ol id="ranking" class="people"></ol>
+    <button id="again" class="btn primary">Play again</button>
+    <p id="results-wait" class="lead">The host can start another game.</p>
+    <button class="link" data-leave>Leave</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+// The questions! Add your own below: put it in "quotes" and end the line with a comma.
+// Good questions have answers that are surprising but give something away about the person.
+// These get published with the game, so no real names, school or address in here.
+
+// Our own questions. These are always used first.
+export const ourQuestions = [
+  // "Your question here?",
+];
+
+// Starter pack, used when our own questions run out.
+export const starterQuestions = [
+  "Think of a celebrity",
+  "What would you do first if you were invisible for a day?",
+  "Which food would you ban forever?",
+  "What's your most useless talent?",
+  "Which animal would you like to be for a week?",
+  "What would you buy first if you won a million?",
+  "Which superpower would you pick?",
+  "What would you take to a desert island?",
+  "What's the best smell in the world?",
+  "Which job would you be terrible at?",
+  "What sound annoys you most?",
+  "What would you call your own café?",
+  "If you could travel in time, where would you go?",
+  "What's the best sandwich filling?",
+  "Which fictional character would you invite to dinner?",
+  "What new school subject would you invent?",
+  "What would you name a pet dragon?",
+  "What could you talk about for an hour?",
+  "What's the strangest thing you've ever eaten?",
+  "Which chore would you give to a robot first?",
+  "What's your perfect Sunday morning?",
+  "Which country would you most like to visit?",
+  "What would your warning label say?",
+  "What would you do if you were in charge of the country for a day?",
+  "Which film could you watch again and again?",
+  "What's the best present you could get for under £5?",
+  "What are you secretly scared of?",
+  "Which three-word motto would you put on a T-shirt?",
+  "What would you put in a time capsule?",
+  "What's the best invention ever?",
+  "Which song always gets stuck in your head?",
+  "What would your wrestling name be?",
+  "What makes you laugh every time?",
+  "Which ice cream flavour should exist?",
+  "What would you do with an extra hour every day?",
+  "Which extinct animal would you bring back?",
+
+  // Silly
+  "What would you do with 1,000 rubber ducks?",
+  "What would be the worst thing to find in your shoe?",
+  "What's the worst possible pizza topping?",
+  "What would you train a squirrel to do?",
+  "What would be a terrible name for a boat?",
+  "What would you fill a swimming pool with, instead of water?",
+  "What's a terrible thing to say in a lift?",
+  "If your pillow could talk, what would it say about you?",
+  "What would you shout from the top of a mountain?",
+  "Which kitchen object would make the best hat?",
+  "What would aliens find strangest about humans?",
+  "What's the silliest thing you could be famous for?",
+
+  // Imagine
+  "What would you build if you had unlimited LEGO?",
+  "What would be behind the secret door in your dream house?",
+  "What holiday would you invent, and what would people do?",
+  "Which book or film world would you live in?",
+  "What would you ask an animal if it could answer?",
+  "What would you do on your first day on Mars?",
+  "What machine would you invent to make life easier?",
+  "What law would you make everyone follow?",
+  "What would your theme park ride be called?",
+  "Which person from history would you like to meet?",
+  "What would you be the world champion of?",
+  "What should robots never be allowed to do?",
+
+  // About you
+  "What always cheers you up?",
+  "What's your favourite word?",
+  "What would you happily eat every day?",
+  "What are you better at than most people?",
+  "What would you like to learn next?",
+  "What's your favourite thing about winter?",
+  "What would you do on a day with no screens at all?",
+  "What's the first thing you'd save from a flood, apart from people and pets?",
+  "What do you always forget?",
+  "What's the best game ever made?",
+  "What small thing makes a day perfect?",
+  "What makes you grumpy?",
+  "Which smell reminds you of being little?",
+  "What did you believe when you were small that wasn't true?",
+
+  // About our family
+  "What does our family do better than any other?",
+  "What would a film about our family be called?",
+  "What should our family try this year?",
+  "What phrase do you hear most at home?",
+  "What would our family's secret handshake include?",
+  "What would our family win a gold medal for?",
+];
