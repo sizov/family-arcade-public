@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffd95a">
+  <meta name="theme-color" content="#0a1550">
   <title>Who Said That?</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤔</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a1550'/><path d='M12 44C12 6 88 6 88 44 88 74 54 76 46 74L22 92 26 68Q12 60 12 44z' fill='%23ffb3cb'/><path d='M38 36Q40 22 52 24 66 30 54 42 50 45 50 51M50 62v1' fill='none' stroke='%230a1550' stroke-width='8' stroke-linecap='round'/></svg>">
   <link rel="stylesheet" href="css/style.css">
   <!-- MQTT client: relays the game's messages between devices -->
   <script src="https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js" defer crossorigin="anonymous"
@@ -15,14 +15,34 @@
 <body>
   <div id="notice" role="status" hidden></div>
 
-  <main id="home" class="screen">
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <defs>
+      <!-- makes the border and the speech bubbles look drawn by hand -->
+      <filter id="ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+      <pattern id="plaid" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ffb3cb"/><path d="M5 0v22M0 5h22" stroke="#d64f7c" stroke-opacity=".3" stroke-width="8"/><path d="M15 0v22M0 15h22" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/></pattern>
+    </defs>
+  </svg>
+
+  <main id="home" class="screen framed">
+    <svg class="talk" viewBox="0 0 260 104" aria-hidden="true">
+      <g filter="url(#ink)" stroke="#fbf1dc" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M176 22C220 14 250 28 248 52 247 72 232 78 222 79L228 98 204 80C180 82 164 70 164 50Q164 30 176 22z" fill="#6fd3c3"/>
+        <path d="M188 40h40M186 53h44M194 66h24" stroke="#0a1550"/>
+        <path d="M22 26C40 14 84 14 94 34 102 56 88 74 66 76L40 96 44 76C18 74 4 44 22 26z" fill="url(#plaid)"/>
+        <path d="M130 6C172 4 188 22 186 42 184 66 160 72 142 72L122 92 122 71C92 68 80 54 82 38 84 16 106 7 130 6z" fill="#fbf1dc" stroke="#0a1550"/>
+        <path d="M120 30Q122 16 136 18 152 24 140 37 134 42 134 49M134 60v.5" fill="none" stroke="#0a1550" stroke-width="7"/>
+      </g>
+    </svg>
     <h1>Who Said That?</h1>
     <p class="lead">Answer in secret, guess who wrote what, then find out at the end.</p>
     <p id="home-message" class="message" role="status"></p>
     <button id="resume" class="btn" hidden></button>
-    <label class="field">Your nickname
-      <input id="name" autocomplete="off" placeholder="Not your real name">
-    </label>
+    <div class="me">
+      <button id="home-avatar" aria-label="Change your emblem"><span id="home-avatar-picture"></span><span class="hint">Change</span></button>
+      <label class="field">Your nickname
+        <input id="name" autocomplete="off" placeholder="Not your real name">
+      </label>
+    </div>
     <form id="join-form">
       <label class="field">Game code
         <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
@@ -35,7 +55,7 @@
     <p id="version"></p>
   </main>
 
-  <main id="lobby" class="screen" hidden>
+  <main id="lobby" class="screen framed" hidden>
     <p class="lead">Game code</p>
     <h1 id="lobby-code" class="code"></h1>
     <button id="share" class="btn small">Share link</button>
@@ -78,6 +98,7 @@
       <button id="guess-skip" class="btn small">Don't wait</button>
     </div>
     <div id="reveal-part" hidden>
+      <div id="reveal-emblems" class="emblems"></div>
       <h1 id="reveal-author" role="status"></h1>
       <ul id="reveal-guesses" class="people"></ul>
       <button id="next" class="btn primary"></button>
@@ -86,7 +107,7 @@
     <button class="link" data-leave>Leave</button>
   </main>
 
-  <main id="results" class="screen" hidden>
+  <main id="results" class="screen framed" hidden>
     <h1>How well do we know each other?</h1>
     <div id="titles"></div>
     <ol id="ranking" class="people"></ol>
@@ -94,5 +115,17 @@
     <p id="results-wait" class="lead">The host can start another game.</p>
     <button class="link" data-leave>Leave</button>
   </main>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-top">
+      <span id="picker-picture"></span>
+      <div>
+        <h2 id="picker-title">Your emblem</h2>
+        <button id="picker-shuffle" class="btn small">Shuffle</button>
+        <button id="picker-done" class="btn small primary">Done</button>
+      </div>
+    </div>
+    <div id="picker-parts"></div>
+  </dialog>
 </body>
 </html>

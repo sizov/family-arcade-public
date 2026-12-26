@@ -5,14 +5,15 @@ import { normalizeCode } from './net.js';
 import { load, save } from './storage.js';
 import { sounds, unlock } from './sounds.js';
 import { VERSION } from './version.js';
+import { PARTS, drawAvatar, fallbackAvatar, randomAvatar } from './avatars.js';
+import { setupBorders } from './border.js';
 import { setupUpdates } from '../../shared/update.js';
 
 const $ = (id) => document.getElementById(id);
-const COLORS = ['#e4572e', '#2a7de1', '#1f9d63', '#9b4dca', '#c77700', '#d6336c'];
 const TITLE_INFO = {
-  'Family Expert': ['🏆', 'made the most correct guesses'],
-  'Open Book': ['📖', 'was the easiest to recognise'],
-  'Mystery Person': ['🕵️', 'was the hardest to recognise'],
+  'Family Expert': 'made the most correct guesses',
+  'Open Book': 'was the easiest to recognise',
+  'Mystery Person': 'was the hardest to recognise',
 };
 
 let view = null;
@@ -39,7 +40,6 @@ function show(screen) {
 
 const player = (id) => view.players.find((p) => p.id === id);
 const nameOf = (id) => (id === view.me ? 'You' : player(id)?.name ?? '?');
-const colorOf = (id) => COLORS[Math.max(0, view.players.findIndex((p) => p.id === id)) % COLORS.length];
 
 function names(ids) {
   const list = ids.map(nameOf);
@@ -47,10 +47,54 @@ function names(ids) {
 }
 
 function avatar(id) {
-  const a = el('span', 'avatar', [...(player(id)?.name ?? '?')][0].toUpperCase());
-  a.style.background = colorOf(id);
+  const a = el('span', 'avatar');
+  const index = Math.max(0, view.players.findIndex((p) => p.id === id));
+  a.innerHTML = drawAvatar(player(id)?.avatar || fallbackAvatar(index)); // drawn from our own list, never from received text
   return a;
 }
+
+// ---------- Choosing your emblem ----------
+function renderPicker() {
+  const mine = session.myAvatar().split('.');
+  $('home-avatar-picture').innerHTML = $('picker-picture').innerHTML = drawAvatar(session.myAvatar());
+  $('picker-parts').replaceChildren(
+    ...Object.entries(PARTS).map(([part, options], i) => {
+      const group = el('div', 'picker-row');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', part);
+      group.append(
+        ...Object.keys(options).map((name) => {
+          const value = mine.with(i, name).join('.');
+          const b = el('button');
+          b.id = `pick-${name}`;
+          b.innerHTML = drawAvatar(value);
+          b.setAttribute('aria-label', name);
+          b.setAttribute('aria-pressed', name === mine[i]);
+          b.onclick = () => {
+            session.setAvatar(value);
+            renderPicker();
+            $(b.id).focus({ preventScroll: true });
+          };
+          return b;
+        })
+      );
+      return group;
+    })
+  );
+}
+
+function openPicker() {
+  renderPicker();
+  $('picker').showModal();
+}
+
+$('home-avatar').onclick = openPicker;
+$('picker-shuffle').onclick = () => {
+  session.setAvatar(randomAvatar());
+  renderPicker();
+};
+$('picker-done').onclick = () => $('picker').close();
+$('picker').onclick = (e) => e.target === $('picker') && $('picker').close(); // tapped beside it
 
 function waitingText() {
   const waiting = view.players.filter((p) => !p.done);
@@ -130,7 +174,12 @@ function renderLobby() {
   $('lobby-players').replaceChildren(
     ...view.players.map((p) => {
       const li = el('li');
-      li.append(avatar(p.id), el('span', '', p.name + (p.id === view.me ? ' (you)' : '')));
+      li.append(avatar(p.id), el('span', 'grow', p.name + (p.id === view.me ? ' (you)' : '')));
+      if (p.id === view.me) {
+        const b = el('button', 'link', 'Change emblem');
+        b.onclick = openPicker;
+        li.append(b);
+      }
       return li;
     })
   );
@@ -275,7 +324,7 @@ function renderReveal() {
   const mine = authors.includes(view.me);
   const right = authors.includes(guesses[view.me]);
   $('reveal-author').textContent = mine && authors.length === 1 ? 'It was you!' : `It was ${names(authors).replace('You', 'you')}!`;
-  $('reveal-author').style.color = colorOf(authors[0]);
+  $('reveal-emblems').replaceChildren(...authors.map(avatar));
   $('reveal-guesses').replaceChildren(
     ...view.players.map((p) => {
       const li = el('li');
@@ -283,7 +332,7 @@ function renderReveal() {
       const isAuthor = authors.includes(p.id);
       const ok = !isAuthor && authors.includes(target);
       const said = isAuthor ? 'wrote it' : target ? `guessed ${target === view.me ? 'you' : player(target)?.name}` : 'no guess';
-      li.append(avatar(p.id), el('span', 'grow', `${nameOf(p.id)} ${said}`), el('b', ok ? 'ok' : '', ok ? '+1' : isAuthor ? '✍️' : ''));
+      li.append(avatar(p.id), el('span', 'grow', `${nameOf(p.id)} ${said}`), el('b', ok ? 'ok' : '', ok ? '+1' : ''));
       return li;
     })
   );
@@ -307,11 +356,13 @@ function renderResults() {
   const ranking = [...view.players].sort((a, b) => b.score - a.score);
   $('titles').replaceChildren(
     ...view.titles.map(({ title, ids }) => {
-      const [icon, why] = TITLE_INFO[title];
+      const why = TITLE_INFO[title];
       const box = el('div', 'title-card');
       const text = el('div');
       text.append(el('b', '', title), el('div', 'who', names(ids)), el('small', '', ids.length > 1 || ids[0] === view.me ? why.replace('was', 'were') : why));
-      box.append(el('span', 'icon', icon), text);
+      const emblems = el('span', 'emblems');
+      emblems.append(...ids.map(avatar));
+      box.append(emblems, text);
       return box;
     })
   );
@@ -389,6 +440,8 @@ session.init({
   ended: showHome,
 });
 
+setupBorders();
+renderPicker();
 $('name').maxLength = MAX_NAME_LENGTH;
 $('name').value = load('name', '');
 $('code').value = normalizeCode(location.hash.slice(1)); // from a shared link

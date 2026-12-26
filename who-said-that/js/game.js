@@ -14,6 +14,7 @@ import {
   MAX_NAME_LENGTH,
   POINTS_PER_CORRECT_GUESS,
 } from './config.js';
+import { cleanAvatar } from './avatars.js';
 
 export function newState() {
   return {
@@ -21,7 +22,7 @@ export function newState() {
     rev: 0, // goes up with every change, so devices can ignore old news
     gameNo: 0,
     nextId: 1,
-    players: [], // { id, token, name, away }
+    players: [], // { id, token, name, avatar, away }
     numQuestions: DEFAULT_QUESTIONS,
     questions: [],
     answers: {}, // player id -> [answer to question 0, 1, ...]
@@ -59,10 +60,11 @@ function sameKey(text) {
 // ---------- Players ----------
 // `token` is a secret that lets the same device come back to its place.
 // Returns { player } or { refused: 'full' | 'busy' }.
-export function join(state, token, name) {
+export function join(state, token, name, avatar) {
   const existing = state.players.find((p) => p.token === token);
   if (existing) {
     existing.away = false;
+    setAvatar(state, existing.id, avatar);
     return { player: existing };
   }
   if (state.phase !== 'lobby') return { refused: 'busy' };
@@ -71,9 +73,15 @@ export function join(state, token, name) {
   let unique = wanted;
   const taken = (n) => state.players.some((p) => p.name.toLowerCase() === n.toLowerCase());
   for (let i = 2; taken(unique); i++) unique = `${wanted} ${i}`;
-  const player = { id: 'p' + state.nextId++, token, name: unique, away: false };
+  const player = { id: 'p' + state.nextId++, token, name: unique, avatar: cleanAvatar(avatar), away: false };
   state.players.push(player);
   return { player };
+}
+
+// Only a picture, so it may change at any time. Unknown values are ignored.
+export function setAvatar(state, id, avatar) {
+  const p = state.players.find((x) => x.id === id);
+  if (p) p.avatar = cleanAvatar(avatar) || p.avatar || '';
 }
 
 // In the lobby a player simply disappears. During a game we keep their place.
@@ -237,6 +245,7 @@ export function viewFor(state, id) {
     players: state.players.map((p) => ({
       id: p.id,
       name: p.name,
+      avatar: p.avatar || '',
       away: p.away,
       done: done(p),
       score: state.scores[p.id] ?? 0,

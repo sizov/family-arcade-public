@@ -4,19 +4,23 @@
 // view of the game, so a device that missed something is up to date again after one message.
 // Messages can get lost, so every few seconds each guest reports which view it has (sync), and repeats
 // its answers or guess until a view confirms them.
-//   guest → host : hello {token, name} · answers {gameNo, answers} · guess {gameNo, index, target} · bye
+//   guest → host : hello {token, name, avatar} · avatar {avatar} · answers {gameNo, answers} · guess {gameNo, index, target} · bye
 //                  sync {rev}
 //   host → guest : view {view} · who (please say hello) · full · busy · closed · hostaway
 import * as G from './game.js';
 import { hostRoom, joinRoom, randomId } from './net.js';
 import { ourQuestions, starterQuestions } from './questions.js';
 import { load, save } from './storage.js';
+import { cleanAvatar, randomAvatar } from './avatars.js';
 
 const SYNC_MS = 3000;
 const RESUME_MS = 3 * 60 * 60 * 1000; // offer to continue a game for 3 hours
 
 let token = load('token');
 if (!token) save('token', (token = randomId()));
+
+let avatar = cleanAvatar(load('avatar'));
+if (!avatar) save('avatar', (avatar = randomAvatar()));
 
 let on; // { view(view), notice(text), ended(text) }
 let role = null; // 'host' | 'guest'
@@ -30,6 +34,7 @@ let myName = '';
 
 export const isHost = () => role === 'host';
 export const roomCode = () => room?.code ?? '';
+export const myAvatar = () => avatar;
 export const init = (handlers) => (on = handlers);
 
 export function resumable() {
@@ -58,7 +63,7 @@ export async function host(name, resume = false) {
   myName = name;
   conns = new Map();
   state = saved ? saved.state : G.newState();
-  G.join(state, token, name);
+  G.join(state, token, name, avatar);
   if (saved) state.players.forEach((p) => (p.away = p.token !== token));
   commit();
   room.broadcast({ t: 'who' });
@@ -68,7 +73,7 @@ function hostOnMessage(conn, msg) {
   if (!state) return;
   if (msg.t === 'hello') {
     if (typeof msg.token !== 'string' || msg.token === token) return;
-    const { player, refused } = G.join(state, msg.token, msg.name);
+    const { player, refused } = G.join(state, msg.token, msg.name, msg.avatar);
     if (refused) return room.sendTo(conn, { t: refused });
     // The newest connection of a player counts. Forget older ones.
     for (const [c, id] of conns) if (id === player.id) conns.delete(c);
@@ -88,7 +93,8 @@ function hostOnMessage(conn, msg) {
   if (msg.t === 'bye') {
     conns.delete(conn);
     G.leave(state, id);
-  } else if (msg.t === 'answers' && msg.gameNo === state.gameNo) G.submitAnswers(state, id, msg.answers);
+  } else if (msg.t === 'avatar') G.setAvatar(state, id, msg.avatar);
+  else if (msg.t === 'answers' && msg.gameNo === state.gameNo) G.submitAnswers(state, id, msg.answers);
   else if (msg.t === 'guess' && msg.gameNo === state.gameNo) G.guess(state, id, msg.index, msg.target);
   if (JSON.stringify(state) !== before) commit(); // repeats change nothing
 }
@@ -128,7 +134,7 @@ function act(change) {
 
 // ---------- Guest ----------
 export async function join(code, name) {
-  const hello = () => room?.send({ t: 'hello', token, name });
+  const hello = () => room?.send({ t: 'hello', token, name, avatar });
   const opened = await joinRoom(code, {
     onMessage: guestOnMessage,
     onBack: () => {
@@ -167,7 +173,7 @@ function guestOnMessage(msg) {
       on.view(msg.view);
       break;
     case 'who':
-      room.send({ t: 'hello', token, name: myName });
+      room.send({ t: 'hello', token, name: myName, avatar });
       break;
     case 'hostaway':
       on.notice("Waiting for the host's device to come back…");
@@ -185,6 +191,20 @@ function guestOnMessage(msg) {
 }
 
 // ---------- Both ----------
+export function setAvatar(value) {
+  if (!cleanAvatar(value)) return;
+  avatar = value;
+  save('avatar', avatar);
+  if (role === 'host') act(() => G.setAvatar(state, hostId(), avatar));
+  else if (role === 'guest') {
+    const wanted = avatar;
+    sendUntilConfirmed({ t: 'avatar', avatar: wanted }, (v) => {
+      const shown = v.players.find((p) => p.id === v.me)?.avatar;
+      return shown === wanted || shown === undefined; // undefined: the host runs an older version
+    });
+  }
+}
+
 export function submitAnswers(gameNo, answers) {
   if (role === 'host') act(() => G.submitAnswers(state, hostId(), answers));
   else {
