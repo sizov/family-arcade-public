@@ -3,7 +3,8 @@
 // The host's device keeps one `state` object. Everyone else only ever gets viewFor(state, id):
 // what that one player is allowed to see. The author of an answer is never in a view before the reveal.
 //
-// Phases: lobby → answer → guess ⇄ reveal → results → lobby
+// Phases: lobby → answer → guess (every card) → reveal (every card) → results → lobby
+// Nothing is revealed or scored until everyone has guessed the whole pile.
 import {
   MIN_PLAYERS,
   MAX_PLAYERS,
@@ -28,7 +29,7 @@ export function newState() {
     index: 0,
     guesses: {}, // for the current card: player id -> guessed player id
     scores: {},
-    history: [], // finished cards: { authors, guesses }
+    history: [], // guessed cards, in card order: { authors, guesses }
   };
 }
 
@@ -143,24 +144,34 @@ export function guess(state, id, cardIndex, target) {
   if (state.phase !== 'guess' || cardIndex !== state.index) return; // too late: that card is gone
   if (!state.players.some((p) => p.id === id) || !candidates(state, id).includes(target)) return;
   state.guesses[id] = target;
-  if (state.players.every((p) => state.guesses[p.id])) reveal(state);
+  if (state.players.every((p) => state.guesses[p.id])) finishCard(state);
 }
 
-function reveal(state) {
-  const { authors } = state.cards[state.index];
-  for (const [id, target] of Object.entries(state.guesses)) {
+// Keep the guesses for later and move on. After the last card the reveals begin.
+function finishCard(state) {
+  state.history.push({ authors: state.cards[state.index].authors, guesses: state.guesses });
+  state.guesses = {};
+  if (state.index + 1 < state.cards.length) state.index++;
+  else {
+    state.phase = 'reveal';
+    state.index = 0;
+    scoreCard(state);
+  }
+}
+
+function scoreCard(state) {
+  const { authors, guesses } = state.history[state.index];
+  for (const [id, target] of Object.entries(guesses)) {
     if (!authors.includes(id) && authors.includes(target)) state.scores[id] += POINTS_PER_CORRECT_GUESS;
   }
-  state.history.push({ authors, guesses: { ...state.guesses } });
-  state.phase = 'reveal';
 }
 
+// The host moves on to the next reveal.
 export function next(state) {
   if (state.phase !== 'reveal') return;
-  state.guesses = {};
   if (state.index + 1 < state.cards.length) {
     state.index++;
-    state.phase = 'guess';
+    scoreCard(state);
   } else state.phase = 'results';
 }
 
@@ -173,7 +184,7 @@ export function canSkip(state) {
 export function skipWaiting(state, random = Math.random) {
   if (!canSkip(state)) return;
   if (state.phase === 'answer') startGuessing(state, random);
-  else reveal(state);
+  else finishCard(state);
 }
 
 export function backToLobby(state) {
@@ -234,16 +245,17 @@ export function viewFor(state, id) {
   if (phase === 'answer') view.questions = state.questions;
   if (phase === 'guess' || phase === 'reveal') {
     const card = state.cards[state.index];
+    const guesses = phase === 'reveal' ? state.history[state.index].guesses : state.guesses;
     view.card = {
       index: state.index,
       total: state.cards.length,
       question: state.questions[card.question],
       text: card.text,
       mine: card.authors.includes(id),
-      myGuess: state.guesses[id] ?? null,
+      myGuess: guesses[id] ?? null,
       candidates: candidates(state, id),
     };
-    if (phase === 'reveal') view.reveal = { authors: card.authors, guesses: state.guesses };
+    if (phase === 'reveal') view.reveal = { authors: card.authors, guesses };
   }
   if (phase === 'results') view.titles = titles(state);
   return view;

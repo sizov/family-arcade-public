@@ -212,18 +212,20 @@ let pick = null;
 
 function renderCard() {
   const { card, reveal } = view;
-  const key = `${session.roomCode()}-${view.gameNo}-${card.index}`;
+  const key = `${session.roomCode()}-${view.gameNo}-${view.phase}-${card.index}`;
   if (cardKey !== key) {
     // Build the buttons once per card, so a new view can't swallow a tap.
     cardKey = key;
     pick = null;
-    $('card-count').textContent = `Answer ${card.index + 1} of ${card.total}`;
+    $('card-count').textContent = `${reveal ? 'Reveal' : 'Answer'} ${card.index + 1} of ${card.total}`;
     $('card-question').textContent = card.question;
     $('card-text').textContent = card.text;
     $('candidates').replaceChildren(
       ...card.candidates.map((id) => {
         const b = el('button', 'candidate');
         b.dataset.id = id;
+        b.disabled = true; // for a moment, so a tap meant for the previous card doesn't count here
+        setTimeout(() => (b.disabled = false), 400);
         b.append(avatar(id), el('span', '', player(id).name));
         b.onclick = () => {
           unlock();
@@ -276,7 +278,7 @@ function renderReveal() {
     })
   );
   $('next').hidden = !session.isHost();
-  $('next').textContent = view.card.index + 1 < view.card.total ? 'Next answer' : 'See the results';
+  $('next').textContent = view.card.index + 1 < view.card.total ? 'Next reveal' : 'See the results';
   $('reveal-wait').hidden = session.isHost();
   if (revealedKey !== cardKey) {
     revealedKey = cardKey;
