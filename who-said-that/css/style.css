@@ -64,6 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .btn.small { min-height: 44px; align-self: flex-start; }
 .btn:disabled { opacity: .6; box-shadow: none; cursor: default; }
 .link { margin-top: auto; align-self: center; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--soft); text-decoration: underline; }
+#version { margin-top: auto; text-align: center; font-size: .9rem; color: var(--soft); }
 .choices { display: flex; gap: 10px; }
 .choice { flex: 1; }
 [aria-pressed="true"] { background: var(--ink); color: #fff; }
